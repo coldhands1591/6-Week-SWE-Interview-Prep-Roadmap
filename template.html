@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Six Weeks. Four Parallel Chapters. — SWE Interview Prep (2026–2027)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: IBM Plex Sans Thai, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0d0d0f',
+              900: '#141417',
+              800: '#1c1c21',
+              700: '#27272e',
+            },
+            accent: {
+              gold: '#e5b84b',
+              goldDim: '#3a3019',
+              goldBorder: '#574620',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0d0d0f;
+      color: #e4e4e7;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141417;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444450;
+    }
+    /* Smooth checkbox animation */
+    .task-checkbox:checked + .task-text {
+      text-decoration: line-through;
+      color: #71717a;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Header Section -->
+    <header class="bg-surface-900 border border-surface-700 rounded-2xl p-5 sm:p-8 mb-6 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <p class="font-mono text-xs sm:text-sm text-accent-gold tracking-wider uppercase mb-2">
+            // weekly rhythm · mid-senior 2026–2027
+          </p>
+          <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Six weeks. Four parallel chapters.
+          </h1>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full bg-accent-goldDim text-accent-gold border border-accent-goldBorder">
+              <span class="w-2 h-2 rounded-full bg-accent-gold animate-pulse"></span>
+              APPLY FROM DAY ONE
+            </span>
+            <span class="text-xs sm:text-sm text-zinc-400">
+              กดที่ช่องใดก็ได้ในตาราง หรือสลับดูรายละเอียดรายสัปดาห์เพื่อติ๊กเช็กความคืบหน้า
+            </span>
+          </div>
+        </div>
+
+        <!-- Overall Progress Card -->
+        <div class="bg-surface-800 border border-surface-700 rounded-xl p-4 sm:min-w-[280px]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">Overall Progress</span>
+            <span id="overall-percent" class="text-lg font-mono font-bold text-accent-gold">0%</span>
+          </div>
+          <div class="w-full bg-surface-950 h-2.5 rounded-full overflow-hidden border border-surface-700">
+            <div id="overall-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500 rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 text-xs text-zinc-400">
+            <span id="overall-count">0 / 0 ภารกิจสำเร็จ</span>
+            <button id="btn-reset-open" class="text-zinc-500 hover:text-rose-400 transition-colors underline underline-offset-2">
+              รีเซ็ตทั้งหมด
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation & Quick Guides -->
+      <div class="mt-6 pt-5 border-t border-surface-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- View Mode Tabs -->
+        <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-surface-700 w-full sm:w-auto">
+          <button id="tab-overview" onclick="switchView('overview')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all bg-surface-800 text-white shadow">
+            ตารางภาพรวม 6 สัปดาห์
+          </button>
+          <button id="tab-weekly" onclick="switchView('weekly')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white">
+            เจาะลึกรายสัปดาห์ (Checklist)
+          </button>
+        </div>
+
+        <!-- Quick Guide Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openGuideModal('framework')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-surface-700 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4 text-accent-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            6-Step System Design
+          </button>
+          <button onclick="openGuideModal('ai')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-surface-700 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4 text-accent-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            AI &amp; Mindset Tips
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: OVERVIEW MATRIX (Matches the original table layout) -->
+    <main id="view-overview" class="space-y-4">
+      <!-- Desktop Column Headers -->
+      <div class="hidden lg:grid lg:grid-cols-12 gap-3 mb-2">
+        <div class="col-span-1 bg-surface-900 border border-surface-700 rounded-xl py-2 text-center font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+          Weeks
+        </div>
+        <div class="col-span-9 bg-surface-900 border border-surface-700 rounded-xl py-2 text-center font-mono text-[11px] uppercase tracking-wider text-zinc-300">
+          Monday – Saturday
+        </div>
+        <div class="col-span-2 bg-accent-goldDim/70 border border-accent-goldBorder rounded-xl py-2 text-center font-mono text-[11px] uppercase tracking-wider text-accent-gold">
+          Sunday
+        </div>
+      </div>
+
+      <div class="hidden lg:grid lg:grid-cols-12 gap-3 mb-3">
+        <div class="col-span-1 bg-surface-800/70 border border-surface-700 rounded-xl py-2 text-center font-mono text-xs text-zinc-400">WEEK</div>
+        <div class="col-span-9 grid grid-cols-4 gap-3">
+          <div class="bg-surface-800/70 border border-surface-700 rounded-xl py-2 text-center font-mono text-xs text-zinc-300">DSA</div>
+          <div class="bg-surface-800/70 border border-surface-700 rounded-xl py-2 text-center font-mono text-xs text-zinc-300">SYSTEM DESIGN</div>
+          <div class="bg-surface-800/70 border border-surface-700 rounded-xl py-2 text-center font-mono text-xs text-zinc-300">PROJECT</div>
+          <div class="bg-surface-800/70 border border-surface-700 rounded-xl py-2 text-center font-mono text-xs text-zinc-300">CAREER</div>
+        </div>
+        <div class="col-span-2 bg-accent-goldDim/50 border border-accent-goldBorder rounded-xl py-2 text-center font-mono text-xs text-accent-gold">LIVE MOCK</div>
+      </div>
+
+      <!-- Dynamic Overview Rows -->
+      <div id="overview-rows" class="space-y-4 lg:space-y-3"></div>
+    </main>
+
+    <!-- VIEW 2: WEEKLY DEEP-DIVE CHECKLIST -->
+    <section id="view-weekly" class="hidden space-y-6">
+      <!-- Week Selector Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2" id="week-selector"></div>
+
+      <!-- Selected Week Content -->
+      <div id="weekly-detail-container" class="space-y-6"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-12 pt-6 border-t border-surface-800 text-center text-xs text-zinc-500">
+      <p>ข้อมูลความคืบหน้าและโน้ตทั้งหมดถูกบันทึกไว้ในเบราว์เซอร์ของคุณอัตโนมัติ (LocalStorage)</p>
+    </footer>
+  </div>
+
+  <!-- DETAIL MODAL (When clicking a cell in Overview) -->
+  <div id="cell-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-surface-700 flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-badge" class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5"></span>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-white"></h3>
+        </div>
+        <button onclick="closeCellModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 transition-colors" aria-label="ปิดหน้าต่าง">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+      <div class="p-4 border-t border-surface-700 bg-surface-950/60 flex items-center justify-between">
+        <button id="modal-goto-week" class="text-xs sm:text-sm text-accent-gold hover:underline font-medium">
+          ดูรายละเอียดเต็มของสัปดาห์นี้ &rarr;
+        </button>
+        <button onclick="closeCellModal()" class="px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-sm font-medium text-white border border-surface-700 transition-colors">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK GUIDE MODAL (6-Step Framework / AI Mindset) -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-surface-700 flex items-center justify-between">
+        <h3 id="guide-title" class="text-lg sm:text-xl font-bold text-white"></h3>
+        <button onclick="closeGuideModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="guide-body" class="p-5 overflow-y-auto space-y-4 text-sm text-zinc-300 leading-relaxed"></div>
+      <div class="p-4 border-t border-surface-700 bg-surface-950/60 flex justify-end">
+        <button onclick="closeGuideModal()" class="px-4 py-2 rounded-xl bg-accent-gold text-zinc-950 font-semibold text-sm hover:bg-amber-400 transition-colors">
+          เข้าใจแล้ว
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM RESET CONFIRMATION MODAL (No confirm() used) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2">ยืนยันการรีเซ็ตความคืบหน้า?</h3>
+      <p class="text-sm text-zinc-400 mb-6">
+        การดำเนินการนี้จะล้างเครื่องหมายติ๊กถูกและโน้ตบันทึกทั้งหมดในแผน 6 สัปดาห์นี้ คุณแน่ใจหรือไม่?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-sm text-zinc-200 border border-surface-700 transition-colors">
+          ยกเลิก
+        </button>
+        <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition-colors">
+          รีเซ็ตข้อมูล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-surface-800 border border-accent-goldBorder text-zinc-100 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm">
+      <span class="w-2 h-2 rounded-full bg-accent-gold"></span>
+      <span id="toast-message">บันทึกแล้ว</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATA: 6-WEEK INTERVIEW PREP PLAN (4 PARALLEL CHAPTERS + SUNDAY LIVE MOCK)
+     * =========================================================================
+     */
+    const ROADMAP_DATA = [
+      {
+        week: '01',
+        theme: 'วางรากฐาน ปรับเรซูเม่ และเริ่มสมัครตั้งแต่วันแรก',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Hashmap / Frequency Counter & Two Pointers',
+            tip: 'อย่าเพิ่งรีบเขียนโค้ด ฝึกพูดออกเสียง (Think Out Loud) ตั้งแต่การถามเคลียร์โจทย์ วิเคราะห์ Brute Force แล้วค่อยปรับปรุงให้ดีขึ้น',
+            tasks: [
+              { id: 'w1-dsa-1', text: 'ทำความเข้าใจ Pattern: Hashmap & Two Pointers (การลดความซับซ้อนจาก O(n²) เป็น O(n))' },
+              {
+                id: 'w1-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Two Sum หรือ Valid Anagram (เน้นความเร็วและเขียนโค้ดให้อ่านง่าย)',
+                links: [
+                  { title: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/', difficulty: 'Easy' },
+                  { title: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/', difficulty: 'Easy' }
+                ]
+              },
+              {
+                id: 'w1-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Container With Most Water หรือ 3Sum (ฝึกจัดการ Edge Cases และวิเคราะห์ Time/Space)',
+                links: [
+                  { title: '11. Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/', difficulty: 'Medium' },
+                  { title: '15. 3Sum', url: 'https://leetcode.com/problems/3sum/', difficulty: 'Medium' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'Learn the framework',
+            subtitle: 'เรียนรู้กรอบแนวคิด 6 ขั้นตอน (6-Step Framework)',
+            tip: 'เป้าหมายไม่ใช่การท่องจำ Diagram แต่คือการมีโครงสร้างการคิดที่หยิบไปใช้กับโจทย์ใหม่ที่ไม่เคยเจอได้อย่างใจเย็น',
+            tasks: [
+              { id: 'w1-sd-1', text: 'ศึกษา 6 ขั้นตอน: Functional -> Non-Functional -> Core Entities -> APIs -> High-Level -> Deep Dive' },
+              { id: 'w1-sd-2', text: 'ทบทวนพื้นฐาน Building Blocks: Load Balancer, Caching (Redis), SQL vs NoSQL, CDN และ Message Queue' },
+              { id: 'w1-sd-3', text: 'เลือกเครื่องมือวาด Diagram ที่ถนัด (เช่น Excalidraw) และลองวาดโครงสร้างเว็บพื้นฐานให้คล่องมือ' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'Repo setup + architecture',
+            subtitle: 'กำหนดสโคป MVP และวางโครงสร้างโปรเจกต์',
+            tip: 'ไม่ต้องรอไอเดียสตาร์ทอัพระดับยูนิคอร์น เลือกโปรเจกต์ที่ใช้งานได้จริง สเกลพอเหมาะ และทำให้เสร็จสมบูรณ์อย่างมีคุณภาพ',
+            tasks: [
+              { id: 'w1-prj-1', text: 'เลือกไอเดียโปรเจกต์ Full-Stack 1 ชิ้น (เช่น Task Manager, Booking System หรือ Mini SaaS) และกำหนดขอบเขต MVP' },
+              { id: 'w1-prj-2', text: 'ตั้งค่า Git Repository, โครงสร้างโฟลเดอร์, Linter/Formatter และ Environment Config' },
+              { id: 'w1-prj-3', text: 'วางแผน Tech Stack และตั้งค่า Test Runner สำหรับการพัฒนาแบบ TDD ในสัปดาห์ถัดไป' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'CV + ATS optimisation',
+            subtitle: 'ปรับเรซูเม่ให้ผ่านระบบคัดกรองและเริ่มยื่นสมัคร',
+            tip: 'Apply From Day One! ยื่นสมัครเพื่อดูฟีดแบ็กจากตลาดจริงว่า CV ของเราเรียกสัมภาษณ์ได้ดีแค่ไหน',
+            tasks: [
+              { id: 'w1-car-1', text: 'ปรับปรุง CV ให้รองรับระบบ ATS (ใช้หัวข้อมาตรฐาน หลีกเลี่ยงตารางซับซ้อนหรือกราฟิกที่ระบบอ่านไม่ได้)' },
+              { id: 'w1-car-2', text: 'เขียน Bullet Points ของประสบการณ์ทำงานโดยเน้น "ผลลัพธ์เชิงตัวเลข (Impact)" แทนการลิสต์แค่หน้าที่' },
+              { id: 'w1-car-3', text: 'เริ่มยื่นสมัครงานชุดแรก (5–10 ตำแหน่ง) เพื่อทดสอบตลาดและเก็บข้อมูลการตอบกลับ' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'ประเมินพื้นฐาน Coding & การสื่อสาร',
+            tip: 'ลองอัดหน้าจอและเสียงตัวเองไว้ดูย้อนหลัง จะช่วยให้เห็นจุดที่เงียบไปนานหรืออธิบายวนไปวนมาได้ชัดที่สุด',
+            tasks: [
+              { id: 'w1-mock-1', text: 'จับเวลา 45 นาที ทำโจทย์ Two Pointers/Hashmap 1 ข้อแบบไม่ใช้ Autocomplete พร้อมพูดอธิบายตลอดเวลา' },
+              { id: 'w1-mock-2', text: 'จดบันทึก Feedback: จุดที่ติดขัด, Edge cases ที่ลืมเช็ก และสิ่งที่ต้องปรับในสัปดาห์ที่ 2' }
+            ]
+          }
+        }
+      },
+      {
+        week: '02',
+        theme: 'ออกแบบระบบโปรเจกต์ สร้าง Backend และปรับ LinkedIn',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Sliding Window & Fast & Slow Pointers',
+            tip: 'ฝึกสังเกตคีย์เวิร์ดในโจทย์ เช่น "contiguous subarray" หรือ "longest substring" มักจะชี้ไปที่ Sliding Window',
+            tasks: [
+              { id: 'w2-dsa-1', text: 'ทำความเข้าใจ Pattern: Sliding Window (แบบขนาดคงที่ และขนาดยืดหยุ่น) และ Fast & Slow Pointers' },
+              {
+                id: 'w2-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Longest Substring Without Repeating Characters',
+                links: [
+                  { title: '3. Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/', difficulty: 'Medium' }
+                ]
+              },
+              {
+                id: 'w2-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Best Time to Buy and Sell Stock หรือ Linked List Cycle',
+                links: [
+                  { title: '121. Best Time to Buy and Sell Stock', url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/', difficulty: 'Easy' },
+                  { title: '141. Linked List Cycle', url: 'https://leetcode.com/problems/linked-list-cycle/', difficulty: 'Easy' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'Design your project',
+            subtitle: 'นำ 6-Step Framework มาออกแบบโปรเจกต์ตัวเอง',
+            tip: 'นี่คือการซ้อมรอบ Technical Deep Dive ที่ดีที่สุด เพราะคุณต้องตอบให้ได้ว่า "ทำไมถึงเลือก Database และโครงสร้างแบบนี้"',
+            tasks: [
+              { id: 'w2-sd-1', text: 'เขียน Functional & Non-Functional Requirements ของโปรเจกต์ตัวเองให้ชัดเจน' },
+              { id: 'w2-sd-2', text: 'ออกแบบ Database Schema (Entities & Relationships) และกำหนด API Contract (REST/GraphQL)' },
+              { id: 'w2-sd-3', text: 'วาด High-Level Architecture Diagram ของโปรเจกต์เก็บไว้ใส่ใน README' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'Backend I — schema, API, auth · TDD',
+            subtitle: 'สร้างแกนหลัก Backend พร้อมระบบยืนยันตัวตน',
+            tip: 'เน้นเขียนเทสต์ (TDD) ควบคู่ไปด้วย เพื่อให้มั่นใจว่า API ทำงานถูกต้องและโชว์ความเป็นมืออาชีพในระดับ Mid-Senior',
+            tasks: [
+              { id: 'w2-prj-1', text: 'สร้าง Database Schema และตั้งค่า Migration/ORM ให้พร้อมใช้งาน' },
+              { id: 'w2-prj-2', text: 'พัฒนา Core CRUD APIs ตามที่ได้ออกแบบไว้ใน System Design' },
+              { id: 'w2-prj-3', text: 'เพิ่มระบบ Authentication & Authorization (เช่น JWT/Session + Password Hashing) พร้อมเขียน Unit/Integration Tests' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'LinkedIn optimisation',
+            subtitle: 'ปรับโปรไฟล์ LinkedIn ให้ดึงดูด Recruiter',
+            tip: 'ให้เรื่องราวใน CV และ LinkedIn สอดคล้องกัน 100% เพื่อสร้าง Positioning ที่ชัดเจนสำหรับตำแหน่งเป้าหมาย',
+            tasks: [
+              { id: 'w2-car-1', text: 'ปรับ Headline และ Summary (About) ให้ระบุบทบาท, Tech Stack หลัก และปัญหาที่คุณถนัดแก้' },
+              { id: 'w2-car-2', text: 'อัปเดตรายละเอียดงานและเพิ่มคีย์เวิร์ดที่ตรงกับ Job Description ของตำแหน่ง Mid-Senior' },
+              { id: 'w2-car-3', text: 'ตั้งค่า Open to Work (เฉพาะ Recruiter) และเริ่มเชื่อมต่อกับ Tech Recruiters หรือ Hiring Managers' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'ซ้อมอธิบาย Project Architecture + Live Coding',
+            tip: 'ฝึกตอบคำถามว่า "ถ้าต้องเลือกเทคโนโลยีอื่นแทนตัวนี้ มีข้อดีข้อเสียต่างกันอย่างไร?"',
+            tasks: [
+              { id: 'w2-mock-1', text: 'ซ้อมนำเสนอ Architecture โปรเจกต์ตัวเองให้จบใน 10–15 นาที พร้อมอธิบายเหตุผลเบื้องหลังการเลือก DB/Auth' },
+              { id: 'w2-mock-2', text: 'จับเวลาทำโจทย์ Sliding Window 1 ข้อ และสรุป Feedback เพื่อปรับปรุง' }
+            ]
+          }
+        }
+      },
+      {
+        week: '03',
+        theme: 'ลุย System Design Case 1, เสริมความแกร่ง Backend และปั้น GitHub',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Stack / Monotonic Stack & Binary Search',
+            tip: 'Binary Search ไม่ได้ใช้แค่หาตัวเลขใน Array ที่เรียงแล้ว แต่ใช้หาคำตอบบน "ขอบเขตของคำตอบ (Search Space)" ได้ด้วย',
+            tasks: [
+              { id: 'w3-dsa-1', text: 'ทบทวน Pattern: Stack / Monotonic Stack และ Binary Search (ระวัง Infinite Loop และเงื่อนไขขอบเขต)' },
+              {
+                id: 'w3-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Valid Parentheses หรือ Daily Temperatures',
+                links: [
+                  { title: '20. Valid Parentheses', url: 'https://leetcode.com/problems/valid-parentheses/', difficulty: 'Easy' },
+                  { title: '739. Daily Temperatures', url: 'https://leetcode.com/problems/daily-temperatures/', difficulty: 'Medium' }
+                ]
+              },
+              {
+                id: 'w3-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Search in Rotated Sorted Array หรือ Koko Eating Bananas',
+                links: [
+                  { title: '33. Search in Rotated Sorted Array', url: 'https://leetcode.com/problems/search-in-rotated-sorted-array/', difficulty: 'Medium' },
+                  { title: '875. Koko Eating Bananas', url: 'https://leetcode.com/problems/koko-eating-bananas/', difficulty: 'Medium' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'System Design Case 1 — high level',
+            subtitle: 'ออกแบบภาพรวมระบบ (เช่น URL Shortener / News Feed)',
+            tip: 'ในรอบ High-Level ให้โฟกัสที่การเชื่อมต่อภาพรวมให้ครบทุก Flow (Read Path & Write Path) ก่อนลงรายละเอียดลึก',
+            tasks: [
+              { id: 'w3-sd-1', text: 'เลือก Case 1 (แนะนำ: URL Shortener หรือ News Feed) แล้วเคลียร์ Functional / Non-Functional Requirements' },
+              { id: 'w3-sd-2', text: 'กำหนด Core Entities และออกแบบ API Endpoints หลัก (เช่น POST /shorten, GET /:code)' },
+              { id: 'w3-sd-3', text: 'วาด High-Level Diagram แสดง Client, Load Balancer, App Services, Database และ Cache Layer' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'Backend II — validation, errors, data flow · TDD',
+            subtitle: 'ยกระดับ Backend ให้พร้อมรับมือการใช้งานจริง',
+            tip: 'บริษัทชอบถามมากว่า "จะเกิดอะไรขึ้นเมื่อระบบพังหรือผู้ใช้ส่งข้อมูลผิดๆ เข้ามา?" สัปดาห์นี้คือคำตอบของคำถามนั้น',
+            tasks: [
+              { id: 'w3-prj-1', text: 'เพิ่มระบบ Input Validation ที่รัดกุมทุก Endpoint (เช่น ใช้ Zod, Joi หรือ Pydantic)' },
+              { id: 'w3-prj-2', text: 'สร้าง Global Error Handling Middleware ให้ส่ง HTTP Status Code และ Error Format ที่สม่ำเสมอ' },
+              { id: 'w3-prj-3', text: 'เขียน Test ครอบคลุม Failure Scenarios (Invalid input, Unauthorized, Not found) และจัดระเบียบ Data Flow' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'GitHub profile optimisation',
+            subtitle: 'จัดหน้าบ้าน GitHub ให้ดูเป็นมืออาชีพ',
+            tip: 'เมื่อ Technical Interviewer กดเข้า GitHub คุณ เขาควรเห็นโค้ดที่สะอาด โครงสร้างชัดเจน และอ่านรู้เรื่องใน 30 วินาที',
+            tasks: [
+              { id: 'w3-car-1', text: 'สร้างหรือปรับปรุง GitHub Profile README แนะนำตัวและ Tech Stack แบบกระชับ' },
+              { id: 'w3-car-2', text: 'ปักหมุด (Pin) โปรเจกต์หลักที่กำลังสร้าง พร้อมซ่อน Repo ทดลองหรือโค้ดเก่าที่ไม่เรียบร้อย' },
+              { id: 'w3-car-3', text: 'ตรวจสอบความสะอาดของ Commit Messages และโครงสร้างโค้ดในโปรเจกต์หลัก' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'ซ้อม System Design Case 1 (High-Level) + Coding',
+            tip: 'ฝึกวาด Diagram ไปพร้อมกับการอธิบาย อย่าเงียบวาดจนเสร็จแล้วค่อยพูด',
+            tasks: [
+              { id: 'w3-mock-1', text: 'จับเวลา 25 นาที วาดและอธิบาย High-Level Design ของ Case 1 ตั้งแต่ Step 1 ถึง Step 5' },
+              { id: 'w3-mock-2', text: 'จับเวลา 35 นาที ทำโจทย์ Stack หรือ Binary Search 1 ข้อ และสรุปจุดต้องแก้ไข' }
+            ]
+          }
+        }
+      },
+      {
+        week: '04',
+        theme: 'เจาะลึก Trade-offs, เชื่อมต่อ Frontend และวางกลยุทธ์หางาน',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Linked List Reversal & Tree BFS / DFS',
+            tip: 'สำหรับโจทย์ Tree ให้ฝึกคิดทั้งแบบ Recursion (DFS) และใช้ Queue (BFS) และระวังกรณี Node เป็น null',
+            tasks: [
+              { id: 'w4-dsa-1', text: 'ทำความเข้าใจ Pattern: In-place Linked List Reversal และ Tree Traversal (Pre/In/Post-order, Level-order)' },
+              {
+                id: 'w4-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Reverse Linked List หรือ Merge Two Sorted Lists',
+                links: [
+                  { title: '206. Reverse Linked List', url: 'https://leetcode.com/problems/reverse-linked-list/', difficulty: 'Easy' },
+                  { title: '21. Merge Two Sorted Lists', url: 'https://leetcode.com/problems/merge-two-sorted-lists/', difficulty: 'Easy' }
+                ]
+              },
+              {
+                id: 'w4-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Binary Tree Level Order Traversal หรือ Lowest Common Ancestor',
+                links: [
+                  { title: '102. Binary Tree Level Order Traversal', url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/', difficulty: 'Medium' },
+                  { title: '236. Lowest Common Ancestor of a Binary Tree', url: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/', difficulty: 'Medium' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'System Design Case 1 — deep dive',
+            subtitle: 'เจาะลึกข้อดีข้อเสีย (Trade-offs) และจุดคอขวด',
+            tip: 'สำหรับระดับ Senior นี่คือจุดชี้ขาด ต้องอธิบายให้ได้ว่าจะ Scale ระบบอย่างไรเมื่อ Traffic โต 10 เท่า และมีจุดไหนที่อาจล่มได้บ้าง',
+            tasks: [
+              { id: 'w4-sd-1', text: 'เจาะลึก Unique ID Generation (เช่น Base62, Counter vs Hash + Collision Handling) หรือ Feed Ranking' },
+              { id: 'w4-sd-2', text: 'วิเคราะห์ Read-Heavy Traffic: กลยุทธ์ Caching (Cache-aside, Eviction policy) และ Database Indexing' },
+              { id: 'w4-sd-3', text: 'อธิบายการแยก Read/Write (Read Replicas), Rate Limiting และการทำ Monitoring/Alerting' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'Frontend — data fetching, state, rendering · TDD',
+            subtitle: 'สร้างหน้าบ้านเชื่อมต่อ API และจัดการ State อย่างมืออาชีพ',
+            tip: 'อย่าลืมจัดการ UX ในสถานะต่างๆ ให้ครบ: Loading state, Empty state และ Error state',
+            tasks: [
+              { id: 'w4-prj-1', text: 'พัฒนา UI หลักของ MVP เชื่อมต่อกับ Backend API ที่สร้างไว้ (Data Fetching & Auth Flow)' },
+              { id: 'w4-prj-2', text: 'จัดการ State Management (Server state vs Client state) และการ Render ให้ลื่นไหล' },
+              { id: 'w4-prj-3', text: 'เขียน Frontend Component / Integration Tests ครอบคลุม User Flow หลัก' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'Job search strategy',
+            subtitle: 'ติดตามสถิติการสมัครและปรับกลยุทธ์เชิงรุก',
+            tip: 'การจด Application Tracker ช่วยให้เห็นชัดว่าเราติดด่านไหน (ไม่ผ่าน CV, ตก Coding หรือตก System Design) จะได้แก้ได้ตรงจุด',
+            tasks: [
+              { id: 'w4-car-1', text: 'สร้างตาราง Application Tracker บันทึกบริษัท, ตำแหน่ง, ขั้นตอนล่าสุด และคำถามที่เจอซ้ำๆ' },
+              { id: 'w4-car-2', text: 'คัดกรองบริษัทเป้าหมาย (Target List) และเริ่มขอ Referral จากคนรู้จักหรือรุ่นพี่ในสายงาน' },
+              { id: 'w4-car-3', text: 'วิเคราะห์อัตราการตอบกลับจาก 3 สัปดาห์แรก แล้วปรับปรุง CV/ข้อความทักทายหากจำเป็น' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'ซ้อม System Design Deep Dive + Tree/Linked List',
+            tip: 'ฝึกตั้งคำถามท้าทายตัวเอง เช่น "ถ้า Redis ล่มพร้อมกันหมด Database จะรับไหวไหม?"',
+            tasks: [
+              { id: 'w4-mock-1', text: 'ซ้อมตอบคำถาม Deep Dive ของ Case 1 (30 นาที) เน้นการเปรียบเทียบ Trade-offs ระหว่างตัวเลือก A กับ B' },
+              { id: 'w4-mock-2', text: 'จับเวลาทำโจทย์ Tree BFS/DFS 1 ข้อ และทบทวนความชัดเจนของการอธิบาย Recursion' }
+            ]
+          }
+        }
+      },
+      {
+        week: '05',
+        theme: 'ลุย Case 2 (Real-time), เพิ่มฟีเจอร์ AI และเตรียมเรื่องเล่า Behavioral',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Graph BFS / DFS & Heap / Priority Queue',
+            tip: 'โจทย์ Graph มักมาในรูปแบบ Grid (เมทริกซ์ 2 มิติ) หรือความสัมพันธ์ (Dependencies) อย่าลืมใช้ visited set กันวนลูปซ้ำ',
+            tasks: [
+              { id: 'w5-dsa-1', text: 'ทบทวน Pattern: Graph Traversal (BFS/DFS, Topological Sort) และ Heap / Priority Queue (Top K)' },
+              {
+                id: 'w5-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Number of Islands หรือ Course Schedule',
+                links: [
+                  { title: '200. Number of Islands', url: 'https://leetcode.com/problems/number-of-islands/', difficulty: 'Medium' },
+                  { title: '207. Course Schedule', url: 'https://leetcode.com/problems/course-schedule/', difficulty: 'Medium' }
+                ]
+              },
+              {
+                id: 'w5-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Top K Frequent Elements หรือ Kth Largest Element',
+                links: [
+                  { title: '347. Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/', difficulty: 'Medium' },
+                  { title: '215. Kth Largest Element in an Array', url: 'https://leetcode.com/problems/kth-largest-element-in-an-array/', difficulty: 'Medium' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'System Design Case 2 — high level',
+            subtitle: 'ออกแบบภาพรวมระบบ Real-time (เช่น Chat App)',
+            tip: 'เปรียบเทียบให้ชัดเจนว่าทำไมถึงเลือก WebSockets แทน HTTP Polling หรือ Server-Sent Events (SSE)',
+            tasks: [
+              { id: 'w5-sd-1', text: 'เลือก Case 2 (แนะนำ: Chat Application เช่น WhatsApp/Slack) แล้วเคลียร์ Requirements (1-on-1, Group, Online status)' },
+              { id: 'w5-sd-2', text: 'ออกแบบ Entities (Users, Channels, Messages) และโปรโตคอลการสื่อสาร (HTTP + WebSockets)' },
+              { id: 'w5-sd-3', text: 'วาด High-Level Architecture: Chat Servers, Presence Service, Message Queue และ Storage' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'AI — feature integration or AI agent built',
+            subtitle: 'ผสานฟีเจอร์ AI ที่ใช้งานได้จริงและตรวจสอบได้',
+            tip: 'สำคัญมากในปี 2026: คุณใช้ AI ช่วยสร้างได้ แต่ต้องรีวิวโค้ดเองทั้งหมด เข้าใจทุกบรรทัด และอธิบาย AI Workflow ของตัวเองได้',
+            tasks: [
+              { id: 'w5-prj-1', text: 'เพิ่มฟีเจอร์ AI ที่มีประโยชน์จริงเข้าโปรเจกต์ (เช่น สรุปข้อมูล, Smart Search หรือ AI Agent ช่วยทำงาน)' },
+              { id: 'w5-prj-2', text: 'จัดการ Prompt Engineering, Rate Limiting, Fallback เมื่อ AI API ล่ม และป้องกัน Prompt Injection พื้นฐาน' },
+              { id: 'w5-prj-3', text: 'จดบันทึก AI Workflow: ส่วนไหนให้ AI ช่วย, ส่วนไหนตรวจสอบ/แก้เอง และทดสอบผลลัพธ์อย่างไร' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'Behavioural stories from your work',
+            subtitle: 'เตรียมเรื่องเล่าจากประสบการณ์จริง (Evidence-based)',
+            tip: 'รอบ Behavioral ตัดสินได้ทั้งการได้ Offer และระดับเงินเดือน อย่าพูดลอยๆ ว่า "ผมใส่ใจคุณภาพ" แต่ให้เล่าเหตุการณ์จริงเป็นหลักฐาน',
+            tasks: [
+              { id: 'w5-car-1', text: 'เตรียมเรื่องเล่าโครงสร้าง STAR/SARL อย่างน้อย 4 เรื่อง: 1) การตัดสินใจทางเทคนิคที่ยาก 2) โปรเจกต์ที่ผิดแผน' },
+              { id: 'w5-car-2', text: 'เตรียมเรื่องเล่าเพิ่ม: 3) เหตุการณ์ Production Incident/บั๊กร้ายแรง 4) การทำงานร่วมกับ Product/Design หรือแก้ความขัดแย้ง' },
+              { id: 'w5-car-3', text: 'ซ้อมเล่าเรื่อง "วิธีใช้ AI ในการทำงานอย่างมีความรับผิดชอบและเป็นมืออาชีพ"' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'ซ้อม Behavioral Interview + โจทย์ Graph/Heap',
+            tip: 'เล่าเรื่องแต่ละข้อให้กระชับใน 2–3 นาที เน้นส่วน Action (สิ่งที่ "คุณ" ทำ) และ Result (ผลลัพธ์ที่วัดได้)',
+            tasks: [
+              { id: 'w5-mock-1', text: 'ซ้อมตอบคำถาม Behavioral 3 ข้อติดกัน พร้อมรับ Feedback เรื่องความกระชับและความชัดเจนของบทบาท' },
+              { id: 'w5-mock-2', text: 'จับเวลาทำโจทย์ Graph หรือ Heap 1 ข้อ และสรุปบทเรียน' }
+            ]
+          }
+        }
+      },
+      {
+        week: '06',
+        theme: 'ปิดจ๊อบ Deploy โปรเจกต์, เจาะลึก Case 2 และเตรียมต่อรองเงินเดือน',
+        tracks: {
+          dsa: {
+            label: 'DSA TODOs',
+            shortTitle: '2–3 algorithms',
+            subtitle: 'Dynamic Programming (พื้นฐาน) & Backtracking',
+            tip: 'สำหรับ DP ให้เริ่มจากการหา Subproblem และเขียนแบบ Recursion + Memoization (Top-down) ก่อนถ้ายังไม่คล่องแบบตาราง',
+            tasks: [
+              { id: 'w6-dsa-1', text: 'ทำความเข้าใจ Pattern: 1D/2D Dynamic Programming พื้นฐาน และ Backtracking (Decision Tree)' },
+              {
+                id: 'w6-dsa-2',
+                text: 'ฝึกทำโจทย์แนะนำ: Climbing Stairs หรือ Coin Change',
+                links: [
+                  { title: '70. Climbing Stairs', url: 'https://leetcode.com/problems/climbing-stairs/', difficulty: 'Easy' },
+                  { title: '322. Coin Change', url: 'https://leetcode.com/problems/coin-change/', difficulty: 'Medium' }
+                ]
+              },
+              {
+                id: 'w6-dsa-3',
+                text: 'ฝึกทำโจทย์แนะนำ: Subsets หรือ Permutations พร้อมทบทวน Pattern ที่ยังอ่อนจากสัปดาห์ 1–5',
+                links: [
+                  { title: '78. Subsets', url: 'https://leetcode.com/problems/subsets/', difficulty: 'Medium' },
+                  { title: '46. Permutations', url: 'https://leetcode.com/problems/permutations/', difficulty: 'Medium' }
+                ]
+              }
+            ]
+          },
+          systemDesign: {
+            label: 'SYSTEM DESIGN TODOs',
+            shortTitle: 'System Design Case 2 — deep dive',
+            subtitle: 'เจาะลึก Trade-offs ระบบ Real-time & Concurrency',
+            tip: 'แสดงให้เห็นว่าคุณคิดเผื่อเคสที่ระบบทำงานไม่สมบูรณ์ เช่น เน็ตหลุด ข้อความส่งซ้ำ หรือลำดับข้อความสลับกัน',
+            tasks: [
+              { id: 'w6-sd-1', text: 'เจาะลึก Message Ordering (Timestamp vs Sequence ID) และ Delivery Guarantees (At-least-once + Idempotency)' },
+              { id: 'w6-sd-2', text: 'อธิบายการจัดการเมื่อ User ออฟไลน์ (Push Notifications, Sync ข้อความค้างเมื่อกลับมาออนไลน์)' },
+              { id: 'w6-sd-3', text: 'วิเคราะห์การ Scale WebSocket Servers (Stateful connections, Pub/Sub) และแผนการทำ Monitoring' }
+            ]
+          },
+          project: {
+            label: 'PROJECT',
+            shortTitle: 'Deployment + bug fixing',
+            subtitle: 'นำขึ้น Production จริง และเตรียมเอกสาร Walkthrough',
+            tip: 'โปรเจกต์ที่คลิกเปิดลองเล่นได้จริง พร้อม README ที่สวยและมี Diagram จะสร้างความประทับใจได้เหนือกว่าคู่แข่งหลายเท่า',
+            tasks: [
+              { id: 'w6-prj-1', text: 'Deploy ทั้ง Frontend, Backend และ Database ขึ้น Cloud ให้ใช้งานได้จริง พร้อมเช็ก Env & Security' },
+              { id: 'w6-prj-2', text: 'ทดสอบ End-to-End และไล่เก็บ Bug สุดท้ายให้เรียบร้อย' },
+              { id: 'w6-prj-3', text: 'เขียน README.md ฉบับสมบูรณ์ (ฟีเจอร์, Architecture Diagram, Trade-offs, วิธีรัน) และซ้อม Demo Walkthrough 5 นาที' }
+            ]
+          },
+          career: {
+            label: 'CAREER',
+            shortTitle: 'Salary negotiation + offer evaluation',
+            subtitle: 'เตรียมพร้อมรับ Offer และต่อรองผลตอบแทน',
+            tip: 'อย่าประเมินค่าตัวเองต่ำเกินไป ศึกษาช่วงเงินเดือนตลาดและมองภาพรวม Total Compensation (เงินเดือน, โบนัส, หุ้น, สวัสดิการ, การเติบโต)',
+            tasks: [
+              { id: 'w6-car-1', text: 'สำรวจฐานเงินเดือนตลาดสำหรับตำแหน่ง Mid-Senior ใน Tech Stack และกลุ่มบริษัทเป้าหมาย' },
+              { id: 'w6-car-2', text: 'เตรียมเกณฑ์การประเมิน Offer (เช่น วัฒนธรรมทีม, โอกาสเติบโต, ความท้าทายทางเทคนิค, Work-life balance)' },
+              { id: 'w6-car-3', text: 'ซ้อมสคริปต์การตอบคำถามเรื่องเงินเดือนที่คาดหวัง และการเจรจาต่อรอง Offer อย่างมืออาชีพ' }
+            ]
+          },
+          mock: {
+            label: 'LIVE MOCK',
+            shortTitle: 'Mock session + feedback',
+            subtitle: 'Full Loop Simulation — ซ้อมใหญ่ครบทุกด่าน!',
+            tip: 'จำลองสถานการณ์เหมือนวันสัมภาษณ์จริง เพื่อลดความประหม่าและสร้างความมั่นใจสูงสุด',
+            tasks: [
+              { id: 'w6-mock-1', text: 'ซ้อมใหญ่ครบวงจร: Project Walkthrough (15 นาที) + Coding (35 นาที) + System Design (30 นาที) + Behavioral (15 นาที)' },
+              { id: 'w6-mock-2', text: 'สรุปจุดแข็งทั้งหมดของคุณ และเตรียมรายการคำถามฉลาดๆ เพื่อถามกลับผู้สัมภาษณ์' }
+            ]
+          }
+        }
+      }
+    ];
+
+    const TRACK_KEYS = ['dsa', 'systemDesign', 'project', 'career', 'mock'];
+    const STORAGE_KEY = 'coding_elf_swe_prep_v1';
+
+    // Application State
+    let state = {
+      completed: {},   // { taskId: true }
+      notes: {},       // { '01': 'my notes...' }
+      currentView: 'overview',
+      selectedWeek: '01'
+    };
+
+    let toastTimer = null;
+
+    /**
+     * Load saved state from localStorage safely
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.completed = parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {};
+          state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+          state.currentView = parsed.currentView === 'weekly' ? 'weekly' : 'overview';
+          state.selectedWeek = ROADMAP_DATA.some(w => w.week === parsed.selectedWeek) ? parsed.selectedWeek : '01';
+        }
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+      }
+    }
+
+    /**
+     * Save current state to localStorage safely
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save state to localStorage:', err);
+      }
+    }
+
+    /**
+     * Display a temporary toast notification
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2200);
+    }
+
+    /**
+     * Calculate progress for a single track in a week
+     */
+    function getTrackProgress(weekObj, trackKey) {
+      const tasks = weekObj.tracks[trackKey].tasks || [];
+      const done = tasks.filter(t => !!state.completed[t.id]).length;
+      return { done, total: tasks.length };
+    }
+
+    /**
+     * Calculate progress for an entire week across all 5 tracks
+     */
+    function getWeekProgress(weekObj) {
+      let done = 0;
+      let total = 0;
+      TRACK_KEYS.forEach(key => {
+        const prog = getTrackProgress(weekObj, key);
+        done += prog.done;
+        total += prog.total;
+      });
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { done, total, percent };
+    }
+
+    /**
+     * Update the overall progress card in the header
+     */
+    function updateOverallProgressUI() {
+      let done = 0;
+      let total = 0;
+      ROADMAP_DATA.forEach(w => {
+        const prog = getWeekProgress(w);
+        done += prog.done;
+        total += prog.total;
+      });
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const percentEl = document.getElementById('overall-percent');
+      const barEl = document.getElementById('overall-bar');
+      const countEl = document.getElementById('overall-count');
+
+      if (percentEl) percentEl.textContent = `${percent}%`;
+      if (barEl) barEl.style.width = `${percent}%`;
+      if (countEl) countEl.textContent = `${done} / ${total} ภารกิจสำเร็จ`;
+    }
+
+    /**
+     * Toggle a task's completion status and refresh UI
+     */
+    function toggleTask(taskId) {
+      if (state.completed[taskId]) {
+        delete state.completed[taskId];
+      } else {
+        state.completed[taskId] = true;
+      }
+      saveState();
+      updateOverallProgressUI();
+      renderOverview();
+      if (state.currentView === 'weekly') {
+        renderWeekSelector();
+        renderWeeklyDetail(state.selectedWeek);
+      }
+    }
+
+    /**
+     * Switch between Overview Matrix and Weekly Checklist views
+     */
+    function switchView(view) {
+      state.currentView = view === 'weekly' ? 'weekly' : 'overview';
+      saveState();
+
+      const overviewEl = document.getElementById('view-overview');
+      const weeklyEl = document.getElementById('view-weekly');
+      const tabOverview = document.getElementById('tab-overview');
+      const tabWeekly = document.getElementById('tab-weekly');
+
+      const activeClasses = ['bg-surface-800', 'text-white', 'shadow'];
+      const inactiveClasses = ['text-zinc-400', 'hover:text-white'];
+
+      if (state.currentView === 'overview') {
+        overviewEl.classList.remove('hidden');
+        weeklyEl.classList.add('hidden');
+        tabOverview.classList.add(...activeClasses);
+        tabOverview.classList.remove(...inactiveClasses);
+        tabWeekly.classList.remove(...activeClasses);
+        tabWeekly.classList.add(...inactiveClasses);
+        renderOverview();
+      } else {
+        overviewEl.classList.add('hidden');
+        weeklyEl.classList.remove('hidden');
+        tabWeekly.classList.add(...activeClasses);
+        tabWeekly.classList.remove(...inactiveClasses);
+        tabOverview.classList.remove(...activeClasses);
+        tabOverview.classList.add(...inactiveClasses);
+        renderWeekSelector();
+        renderWeeklyDetail(state.selectedWeek);
+      }
+    }
+
+    /**
+     * Select a specific week in Weekly Checklist view
+     */
+    function selectWeek(weekNum) {
+      state.selectedWeek = weekNum;
+      saveState();
+      renderWeekSelector();
+      renderWeeklyDetail(weekNum);
+    }
+
+    /**
+     * Save personal notes for a given week
+     */
+    function saveWeekNote(weekNum, value) {
+      state.notes[weekNum] = value;
+      saveState();
+      const statusEl = document.getElementById('note-save-status');
+      if (statusEl) {
+        statusEl.textContent = 'บันทึกอัตโนมัติแล้ว';
+        statusEl.classList.remove('opacity-0');
+        setTimeout(() => statusEl.classList.add('opacity-0'), 1800);
+      }
+    }
+
+    /**
+     * Render View 1: 6-Week Overview Matrix
+     */
+    function renderOverview() {
+      const container = document.getElementById('overview-rows');
+      if (!container) return;
+      container.innerHTML = '';
+
+      ROADMAP_DATA.forEach(w => {
+        const weekProg = getWeekProgress(w);
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 lg:p-0 rounded-2xl bg-surface-900/60 lg:bg-transparent border border-surface-700 lg:border-0';
+
+        // Column 1: Week Badge
+        const weekBadge = document.createElement('button');
+        weekBadge.type = 'button';
+        weekBadge.onclick = () => {
+          state.selectedWeek = w.week;
+          switchView('weekly');
+        };
+        weekBadge.className = 'lg:col-span-1 flex lg:flex-col items-center justify-between lg:justify-center gap-1 px-4 py-3 lg:p-3 rounded-xl bg-accent-goldDim/30 hover:bg-accent-goldDim/50 border border-accent-goldBorder/70 transition-all text-left lg:text-center group';
+        weekBadge.innerHTML = `
+          <div class="flex lg:flex-col items-baseline lg:items-center gap-2 lg:gap-0">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-accent-gold/80">WEEK</span>
+            <span class="font-mono text-2xl font-bold text-white group-hover:text-accent-gold transition-colors">${w.week}</span>
+          </div>
+          <span class="font-mono text-[11px] ${weekProg.percent === 100 ? 'text-emerald-400 font-semibold' : 'text-zinc-400'}">${weekProg.percent}%</span>
+        `;
+        row.appendChild(weekBadge);
+
+        // Columns 2-5: Monday - Saturday (4 parallel chapters)
+        const monSatWrapper = document.createElement('div');
+        monSatWrapper.className = 'lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
+
+        ['dsa', 'systemDesign', 'project', 'career'].forEach(trackKey => {
+          const item = w.tracks[trackKey];
+          const prog = getTrackProgress(w, trackKey);
+          const isComplete = prog.done === prog.total && prog.total > 0;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.onclick = () => openCellModal(w.week, trackKey);
+          cell.className = `text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2.5 group ${
+            isComplete
+              ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400/70'
+              : 'bg-surface-900 hover:bg-surface-800 border-surface-700 hover:border-zinc-500'
+          }`;
+          cell.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">${item.label}</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                  isComplete ? 'bg-emerald-500/20 text-emerald-400' : 'bg-surface-800 text-zinc-400'
+                }">${prog.done}/${prog.total}</span>
+              </div>
+              <p class="text-sm font-semibold text-zinc-100 group-hover:text-white leading-snug">${item.shortTitle}</p>
+            </div>
+            <p class="text-[11px] text-zinc-400 line-clamp-2">${item.subtitle}</p>
+          `;
+          monSatWrapper.appendChild(cell);
+        });
+        row.appendChild(monSatWrapper);
+
+        // Column 6: Sunday Live Mock
+        const mockItem = w.tracks.mock;
+        const mockProg = getTrackProgress(w, 'mock');
+        const mockComplete = mockProg.done === mockProg.total && mockProg.total > 0;
+
+        const mockCell = document.createElement('button');
+        mockCell.type = 'button';
+        mockCell.onclick = () => openCellModal(w.week, 'mock');
+        mockCell.className = `lg:col-span-2 text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2.5 group ${
+          mockComplete
+            ? 'bg-emerald-950/25 border-emerald-500/50 hover:border-emerald-400'
+            : 'bg-accent-goldDim/35 hover:bg-accent-goldDim/55 border-accent-goldBorder hover:border-accent-gold'
+        }`;
+        mockCell.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-accent-gold">${mockItem.label}</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                mockComplete ? 'bg-emerald-500/20 text-emerald-400' : 'bg-accent-goldDim text-accent-gold'
+              }">${mockProg.done}/${mockProg.total}</span>
+            </div>
+            <p class="text-sm font-semibold text-amber-100 group-hover:text-white leading-snug">${mockItem.shortTitle}</p>
+          </div>
+          <p class="text-[11px] text-amber-200/70 line-clamp-2">${mockItem.subtitle}</p>
+        `;
+        row.appendChild(mockCell);
+
+        container.appendChild(row);
+      });
+    }
+
+    /**
+     * Render Week Selector Pills for View 2
+     */
+    function renderWeekSelector() {
+      const container = document.getElementById('week-selector');
+      if (!container) return;
+      container.innerHTML = '';
+
+      ROADMAP_DATA.forEach(w => {
+        const prog = getWeekProgress(w);
+        const isSelected = w.week === state.selectedWeek;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectWeek(w.week);
+        btn.className = `shrink-0 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all flex items-center gap-2.5 ${
+          isSelected
+            ? 'bg-accent-gold text-zinc-950 border-accent-gold font-bold shadow-lg'
+            : 'bg-surface-900 hover:bg-surface-800 text-zinc-300 border-surface-700'
+        }`;
+        btn.innerHTML = `
+          <span class="font-mono">WEEK ${w.week}</span>
+          <span class="font-mono text-xs px-1.5 py-0.5 rounded-md ${
+            isSelected
+              ? 'bg-zinc-950/15 text-zinc-950'
+              : prog.percent === 100
+                ? 'bg-emerald-500/20 text-emerald-400'
+                : 'bg-surface-800 text-zinc-400'
+          }">${prog.done}/${prog.total}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Render View 2: Weekly Deep-Dive Checklist & Personal Notes
+     */
+    function renderWeeklyDetail(weekNum) {
+      const container = document.getElementById('weekly-detail-container');
+      const w = ROADMAP_DATA.find(x => x.week === weekNum);
+      if (!container || !w) return;
+
+      const prog = getWeekProgress(w);
+      container.innerHTML = '';
+
+      // Week Banner
+      const banner = document.createElement('div');
+      banner.className = 'bg-surface-900 border border-surface-700 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+      banner.innerHTML = `
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-accent-gold">WEEK ${w.week} FOCUS</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">${w.theme}</h2>
+        </div>
+        <div class="sm:min-w-[200px]">
+          <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+            <span class="text-zinc-400">ความคืบหน้าสัปดาห์นี้</span>
+            <span class="text-accent-gold font-bold">${prog.percent}%</span>
+          </div>
+          <div class="w-full bg-surface-950 h-2 rounded-full overflow-hidden border border-surface-700">
+            <div class="h-full bg-accent-gold rounded-full transition-all duration-300" style="width: ${prog.percent}%"></div>
+          </div>
+        </div>
+      `;
+      container.appendChild(banner);
+
+      // 4 Parallel Chapters Grid (Mon-Sat)
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-5';
+      ['dsa', 'systemDesign', 'project', 'career'].forEach(key => {
+        grid.appendChild(createTrackDetailCard(w, key, false));
+      });
+      container.appendChild(grid);
+
+      // Sunday Live Mock Card
+      container.appendChild(createTrackDetailCard(w, 'mock', true));
+
+      // Personal Notes Card
+      const noteCard = document.createElement('div');
+      noteCard.className = 'bg-surface-900 border border-surface-700 rounded-2xl p-5 sm:p-6';
+      const savedNote = state.notes[w.week] || '';
+      noteCard.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <label for="week-note-input" class="font-mono text-xs uppercase tracking-wider text-zinc-300">
+            Personal Notes · Week ${w.week}
+          </label>
+          <span id="note-save-status" class="text-xs text-emerald-400 opacity-0 transition-opacity">บันทึกอัตโนมัติแล้ว</span>
+        </div>
+        <textarea id="week-note-input" rows="4"
+          placeholder="จดบันทึกสรุป Pattern ที่เพิ่งเรียนรู้, ลิงก์ Repo, ฟีดแบ็กจาก Live Mock หรือคำถามที่เจอจากการสัมภาษณ์จริงในสัปดาห์นี้..."
+          class="w-full bg-surface-950 border border-surface-700 focus:border-accent-gold focus:outline-none rounded-xl p-3.5 text-sm text-zinc-200 placeholder-zinc-500 resize-y"></textarea>
+      `;
+      container.appendChild(noteCard);
+
+      const textarea = noteCard.querySelector('#week-note-input');
+      textarea.value = savedNote;
+      textarea.addEventListener('input', (e) => saveWeekNote(w.week, e.target.value));
+    }
+
+    /**
+     * Helper: Render clickable LeetCode problem links with difficulty badges
+     */
+    function renderTaskLinks(links) {
+      if (!links || !links.length) return '';
+      const diffColors = {
+        Easy: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
+        Medium: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+        Hard: 'text-rose-400 bg-rose-500/15 border-rose-500/30'
+      };
+      return `
+        <div class="flex flex-wrap gap-1.5 mt-2">
+          ${links.map(link => {
+            const badgeClass = diffColors[link.difficulty] || 'text-zinc-300 bg-surface-800 border-surface-700';
+            return `
+              <a href="${link.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-950 hover:bg-surface-800 text-zinc-200 hover:text-accent-gold border border-surface-700 hover:border-accent-goldBorder transition-colors">
+                <span>${link.title}</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.2 rounded border ${badgeClass}">${link.difficulty}</span>
+                <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /**
+     * Helper: Build a Detailed Track Card with Checkboxes
+     */
+    function createTrackDetailCard(weekObj, trackKey, isSunday) {
+      const item = weekObj.tracks[trackKey];
+      const prog = getTrackProgress(weekObj, trackKey);
+      const card = document.createElement('div');
+
+      card.className = isSunday
+        ? 'bg-accent-goldDim/25 border border-accent-goldBorder rounded-2xl p-5 sm:p-6'
+        : 'bg-surface-900 border border-surface-700 rounded-2xl p-5 sm:p-6 flex flex-col justify-between';
+
+      const tasksHtml = item.tasks.map(t => {
+        const checked = !!state.completed[t.id];
+        return `
+          <div class="p-2.5 rounded-xl hover:bg-surface-800/60 transition-colors">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${t.id}')"
+                class="task-checkbox mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0" />
+              <span class="task-text text-sm text-zinc-200 leading-relaxed select-none">${t.text}</span>
+            </label>
+            ${t.links ? `<div class="pl-7">${renderTaskLinks(t.links)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-0.5 rounded-md ${
+              isSunday ? 'bg-accent-goldDim text-accent-gold' : 'bg-surface-800 text-zinc-300'
+            }">${isSunday ? 'SUNDAY · ' + item.label : item.label}</span>
+            <span class="font-mono text-xs ${prog.done === prog.total ? 'text-emerald-400 font-semibold' : 'text-zinc-400'}">
+              ${prog.done} / ${prog.total} เสร็จสิ้น
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-white">${item.shortTitle}</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5 mb-4">${item.subtitle}</p>
+          <div class="space-y-1 mb-4">
+            ${tasksHtml}
+          </div>
+        </div>
+        <div class="mt-2 p-3 rounded-xl bg-surface-950/70 border border-surface-800 text-xs text-zinc-300 leading-relaxed">
+          <span class="text-accent-gold font-semibold">Tip:</span> ${item.tip}
+        </div>
+      `;
+      return card;
+    }
+
+    /**
+     * Open Cell Modal from Overview Matrix
+     */
+    function openCellModal(weekNum, trackKey) {
+      const w = ROADMAP_DATA.find(x => x.week === weekNum);
+      if (!w) return;
+      const item = w.tracks[trackKey];
+      const isSunday = trackKey === 'mock';
+
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = `WEEK ${w.week} · ${item.label}`;
+      badge.className = isSunday
+        ? 'inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5 bg-accent-goldDim text-accent-gold'
+        : 'inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5 bg-surface-800 text-zinc-300';
+
+      document.getElementById('modal-title').textContent = `${item.shortTitle} — ${item.subtitle}`;
+
+      const body = document.getElementById('modal-body');
+      const tasksHtml = item.tasks.map(t => {
+        const checked = !!state.completed[t.id];
+        return `
+          <div class="p-3 rounded-xl bg-surface-800/50 hover:bg-surface-800 border border-surface-700/70 transition-colors">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${t.id}')"
+                class="task-checkbox mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0" />
+              <span class="task-text text-sm text-zinc-200 leading-relaxed select-none">${t.text}</span>
+            </label>
+            ${t.links ? `<div class="pl-7">${renderTaskLinks(t.links)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="space-y-2.5">
+          ${tasksHtml}
+        </div>
+        <div class="p-3.5 rounded-xl bg-accent-goldDim/20 border border-accent-goldBorder/60 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+          <span class="text-accent-gold font-semibold">คำแนะนำสำคัญ:</span> ${item.tip}
+        </div>
+      `;
+
+      const gotoBtn = document.getElementById('modal-goto-week');
+      gotoBtn.onclick = () => {
+        closeCellModal();
+        state.selectedWeek = weekNum;
+        saveState();
+        switchView('weekly');
+      };
+
+      const modal = document.getElementById('cell-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCellModal() {
+      const modal = document.getElementById('cell-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Quick Guide Modals (System Design 6-Step & AI/Mindset)
+     */
+    function openGuideModal(type) {
+      const titleEl = document.getElementById('guide-title');
+      const bodyEl = document.getElementById('guide-body');
+
+      if (type === 'framework') {
+        titleEl.textContent = '6-Step System Design Framework';
+        bodyEl.innerHTML = `
+          <p class="text-zinc-400">กรอบแนวคิด 6 ขั้นตอนที่สามารถนำไปใช้ซ้ำได้กับทุกโจทย์ออกแบบระบบ:</p>
+          <ol class="space-y-3 mt-3">
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">1. Functional Requirements:</strong> ระบบต้องทำอะไรได้บ้าง? ตัดฟีเจอร์รองออกให้เหลือ Core MVP
+            </li>
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">2. Non-Functional Requirements:</strong> ความเร็ว (Latency), ความเสถียร (Availability), การขยายตัว (Scalability) และความปลอดภัย
+            </li>
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">3. Core Entities:</strong> ระบุข้อมูลหลักในระบบ (เช่น User, URL, Message) และความสัมพันธ์
+            </li>
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">4. APIs:</strong> กำหนดหน้าตาของ Endpoint, Request/Response หรือโปรโตคอล (REST, GraphQL, WebSocket)
+            </li>
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">5. High-Level Design:</strong> วาดภาพรวมโครงสร้าง Services, Databases, Caches, Queues และ Clients
+            </li>
+            <li class="p-3 rounded-xl bg-surface-800 border border-surface-700">
+              <strong class="text-accent-gold">6. Deep Dive &amp; Trade-offs (สำคัญมากสำหรับ Senior):</strong> เจาะลึกเหตุผลที่เลือกตัวเลือก A แทน B, จุดคอขวด (Bottlenecks), สิ่งที่อาจล่ม (Failure modes) และการทำ Monitoring
+            </li>
+          </ol>
+        `;
+      } else {
+        titleEl.textContent = 'AI Workflow & Interview Mindset (2026–2027)';
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-surface-800 border border-surface-700 space-y-2">
+            <h4 class="font-bold text-accent-gold">วิธีพูดถึงการใช้ AI อย่างมืออาชีพ</h4>
+            <p>ในยุคปัจจุบันบริษัทไม่ได้ห้ามใช้ AI แต่ต้องการเห็น <strong>ความรับผิดชอบทางวิศวกรรม (Engineering Ownership)</strong>:</p>
+            <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+              <li>ใช้ AI เพื่อเร่งความเร็วในการสำรวจแนวคิด, สร้าง Boilerplate, ดีบัก หรือเขียนเอกสาร</li>
+              <li><strong>ต้องรีวิวโค้ดเองทุกบรรทัด</strong> เข้าใจการทำงาน เขียน Test ตรวจสอบ และรับผิดชอบการตัดสินใจขั้นสุดท้ายด้วยตัวเอง</li>
+              <li>ฝึกอธิบาย Workflow ให้คล่องว่า "AI ช่วยส่วนไหน คุณตรวจสอบอะไรเองบ้าง และปรับแก้อะไรเพื่อความปลอดภัย/ประสิทธิภาพ"</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-surface-800 border border-surface-700 space-y-2">
+            <h4 class="font-bold text-accent-gold">Mindset ที่ทำให้เตรียมตัวง่ายขึ้น</h4>
+            <p>มองการเตรียมตัวสัมภาษณ์เป็นการ <strong>"ออกกำลังกายสมอง"</strong> เพราะเมื่อเราพึ่งพา AI ในงานประจำวันมากขึ้น การฝึก DSA และ System Design จะช่วยลับคมตรรกะ การแก้ปัญหา และความคิดเชิงโครงสร้างให้เฉียบคมอยู่เสมอ ไม่ใช่แค่ทำเพื่อสอบผ่านครับ</p>
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Reset Progress Modal Controls
+     */
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetAll() {
+      state.completed = {};
+      state.notes = {};
+      saveState();
+      closeResetModal();
+      updateOverallProgressUI();
+      renderOverview();
+      if (state.currentView === 'weekly') {
+        renderWeekSelector();
+        renderWeeklyDetail(state.selectedWeek);
+      }
+      showToast('รีเซ็ตความคืบหน้าเรียบร้อยแล้ว');
+    }
+
+    // Close modals when clicking backdrop or pressing Escape
+    ['cell-modal', 'guide-modal', 'reset-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCellModal();
+        closeGuideModal();
+        closeResetModal();
+      }
+    });
+
+    /**
+     * Initialize App
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateOverallProgressUI();
+      switchView(state.currentView);
+    });
+  </script>
+</body>
+</html>
