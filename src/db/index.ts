@@ -7,8 +7,11 @@ import {
 } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
 
-const DB_PATH =
-  process.env.DATABASE_URL ?? path.join(process.cwd(), "data", "roadmap.db");
+const DEFAULT_DB_PATH = process.env.VERCEL
+  ? path.join("/tmp", "roadmap.db")
+  : path.join(process.cwd(), "data", "roadmap.db");
+
+const DB_PATH = process.env.DATABASE_URL ?? DEFAULT_DB_PATH;
 
 declare global {
   var __roadmapDb: BetterSQLite3Database<typeof schema> | undefined;
