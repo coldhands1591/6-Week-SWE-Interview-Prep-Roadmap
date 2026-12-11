@@ -1,26 +1,26 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { pgTable, text, boolean, integer, timestamp } from "drizzle-orm/pg-core";
 
-export const taskProgress = sqliteTable("task_progress", {
+export const taskProgress = pgTable("task_progress", {
   taskId: text("task_id").primaryKey(),
-  completed: integer("completed", { mode: "boolean" }).notNull().default(false),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
+  completed: boolean("completed").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
-    .$defaultFn(() => new Date()),
+    .defaultNow(),
 });
 
-export const weekNotes = sqliteTable("week_notes", {
+export const weekNotes = pgTable("week_notes", {
   week: text("week").primaryKey(),
   content: text("content").notNull().default(""),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
-    .$defaultFn(() => new Date()),
+    .defaultNow(),
 });
 
-export const userPreferences = sqliteTable("user_preferences", {
+export const userPreferences = pgTable("user_preferences", {
   id: integer("id").primaryKey(),
   currentView: text("current_view").notNull().default("overview"),
   selectedWeek: text("selected_week").notNull().default("01"),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
-    .$defaultFn(() => new Date()),
+    .defaultNow(),
 });

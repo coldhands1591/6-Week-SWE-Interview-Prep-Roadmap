@@ -28,8 +28,9 @@ export async function PUT(
     }
 
     const now = new Date();
-    const db = getDb();
-    db.insert(weekNotes)
+    const db = await getDb();
+    await db
+      .insert(weekNotes)
       .values({
         week,
         content: parsed.data.content,
@@ -41,8 +42,7 @@ export async function PUT(
           content: parsed.data.content,
           updatedAt: now,
         },
-      })
-      .run();
+      });
 
     return NextResponse.json({
       week,

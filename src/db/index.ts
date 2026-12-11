@@ -1,60 +1,80 @@
-import fs from "node:fs";
-import path from "node:path";
-import Database from "better-sqlite3";
-import {
-  drizzle,
-  type BetterSQLite3Database,
-} from "drizzle-orm/better-sqlite3";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres, { type Sql } from "postgres";
 import * as schema from "./schema";
 
-const DEFAULT_DB_PATH = process.env.VERCEL
-  ? path.join("/tmp", "roadmap.db")
-  : path.join(process.cwd(), "data", "roadmap.db");
-
-const DB_PATH = process.env.DATABASE_URL ?? DEFAULT_DB_PATH;
-
 declare global {
-  var __roadmapDb: BetterSQLite3Database<typeof schema> | undefined;
+  var __roadmapSql: Sql | undefined;
+  var __roadmapDb: PostgresJsDatabase<typeof schema> | undefined;
+  var __roadmapInitPromise: Promise<void> | undefined;
 }
 
-function createDatabase(): BetterSQLite3Database<typeof schema> {
-  const dir = path.dirname(DB_PATH);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+function sanitizeConnectionString(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    parsed.searchParams.delete("pgbouncer");
+    return parsed.toString();
+  } catch {
+    return rawUrl;
   }
-
-  const sqlite = new Database(DB_PATH, { timeout: 5000 });
-  sqlite.pragma("busy_timeout = 5000");
-  sqlite.pragma("journal_mode = WAL");
-
-  // Ensure tables exist automatically on first query
-  sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS task_progress (
-      task_id TEXT PRIMARY KEY NOT NULL,
-      completed INTEGER NOT NULL DEFAULT 0,
-      updated_at INTEGER NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS week_notes (
-      week TEXT PRIMARY KEY NOT NULL,
-      content TEXT NOT NULL DEFAULT '',
-      updated_at INTEGER NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS user_preferences (
-      id INTEGER PRIMARY KEY NOT NULL,
-      current_view TEXT NOT NULL DEFAULT 'overview',
-      selected_week TEXT NOT NULL DEFAULT '01',
-      updated_at INTEGER NOT NULL
-    );
-  `);
-
-  return drizzle(sqlite, { schema });
 }
 
-export function getDb(): BetterSQLite3Database<typeof schema> {
+function getSql(): Sql {
+  if (!globalThis.__roadmapSql) {
+    const rawUrl = process.env.DATABASE_URL;
+    if (!rawUrl) {
+      throw new Error(
+        "DATABASE_URL is not set. Add your Supabase Postgres connection string to .env.local or Vercel Environment Variables."
+      );
+    }
+
+    // `prepare: false` is required for Supabase Transaction Pooler (port 6543)
+    globalThis.__roadmapSql = postgres(sanitizeConnectionString(rawUrl), {
+      prepare: false,
+      max: 10,
+    });
+  }
+  return globalThis.__roadmapSql;
+}
+
+async function ensureTables(sql: Sql): Promise<void> {
+  if (!globalThis.__roadmapInitPromise) {
+    globalThis.__roadmapInitPromise = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS task_progress (
+          task_id TEXT PRIMARY KEY NOT NULL,
+          completed BOOLEAN NOT NULL DEFAULT FALSE,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS week_notes (
+          week TEXT PRIMARY KEY NOT NULL,
+          content TEXT NOT NULL DEFAULT '',
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS user_preferences (
+          id INTEGER PRIMARY KEY NOT NULL,
+          current_view TEXT NOT NULL DEFAULT 'overview',
+          selected_week TEXT NOT NULL DEFAULT '01',
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      globalThis.__roadmapInitPromise = undefined;
+      throw err;
+    });
+  }
+  await globalThis.__roadmapInitPromise;
+}
+
+export async function getDb(): Promise<PostgresJsDatabase<typeof schema>> {
+  const sql = getSql();
+  await ensureTables(sql);
+
   if (!globalThis.__roadmapDb) {
-    globalThis.__roadmapDb = createDatabase();
+    globalThis.__roadmapDb = drizzle(sql, { schema });
   }
   return globalThis.__roadmapDb;
 }

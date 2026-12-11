@@ -28,8 +28,9 @@ export async function PATCH(
     }
 
     const now = new Date();
-    const db = getDb();
-    db.insert(taskProgress)
+    const db = await getDb();
+    await db
+      .insert(taskProgress)
       .values({
         taskId,
         completed: parsed.data.completed,
@@ -41,8 +42,7 @@ export async function PATCH(
           completed: parsed.data.completed,
           updatedAt: now,
         },
-      })
-      .run();
+      });
 
     return NextResponse.json({
       taskId,

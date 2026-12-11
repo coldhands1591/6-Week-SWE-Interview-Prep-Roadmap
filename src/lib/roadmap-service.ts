@@ -6,11 +6,14 @@ import {
   VALID_WEEKS,
 } from "@/data/roadmap";
 
-export function getRoadmapState(): RoadmapState {
-  const db = getDb();
-  const progressRows = db.select().from(taskProgress).all();
-  const noteRows = db.select().from(weekNotes).all();
-  const prefRow = db.select().from(userPreferences).get();
+export async function getRoadmapState(): Promise<RoadmapState> {
+  const db = await getDb();
+  const [progressRows, noteRows, prefRows] = await Promise.all([
+    db.select().from(taskProgress),
+    db.select().from(weekNotes),
+    db.select().from(userPreferences).limit(1),
+  ]);
+  const prefRow = prefRows[0];
 
   const completed: Record<string, boolean> = {};
   for (const row of progressRows) {

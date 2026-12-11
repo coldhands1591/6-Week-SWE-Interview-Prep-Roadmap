@@ -4,10 +4,10 @@ import { taskProgress, weekNotes } from "@/db/schema";
 
 export async function POST() {
   try {
-    const db = getDb();
-    db.transaction((tx) => {
-      tx.delete(taskProgress).run();
-      tx.delete(weekNotes).run();
+    const db = await getDb();
+    await db.transaction(async (tx) => {
+      await tx.delete(taskProgress);
+      await tx.delete(weekNotes);
     });
 
     return NextResponse.json({ ok: true });

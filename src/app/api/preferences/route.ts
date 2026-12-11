@@ -23,15 +23,16 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const db = getDb();
-    const existing = db.select().from(userPreferences).get();
+    const db = await getDb();
+    const [existing] = await db.select().from(userPreferences).limit(1);
     const currentView =
       parsed.data.currentView ?? existing?.currentView ?? "overview";
     const selectedWeek =
       parsed.data.selectedWeek ?? existing?.selectedWeek ?? "01";
     const now = new Date();
 
-    db.insert(userPreferences)
+    await db
+      .insert(userPreferences)
       .values({
         id: 1,
         currentView,
@@ -45,8 +46,7 @@ export async function PATCH(request: Request) {
           selectedWeek,
           updatedAt: now,
         },
-      })
-      .run();
+      });
 
     return NextResponse.json({ currentView, selectedWeek });
   } catch (error) {

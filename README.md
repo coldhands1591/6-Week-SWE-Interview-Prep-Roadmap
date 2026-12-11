@@ -1,6 +1,6 @@
 # 6-Week SWE Interview Prep Roadmap
 
-An interactive **6-Week Software Engineer Interview Preparation Roadmap** built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **shadcn/ui**, and **Drizzle ORM (SQLite)**.
+An interactive **6-Week Software Engineer Interview Preparation Roadmap** built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **shadcn/ui**, and **Drizzle ORM (Supabase PostgreSQL)**.
 
 Designed around **four parallel weekly chapters** (`DSA`, `System Design`, `Full-Stack Project`, `Career`) plus **Sunday Live Mock** sessions, complete with interactive step-by-step algorithm visualizers and system design architecture flow diagrams.
 
@@ -13,7 +13,7 @@ Designed around **four parallel weekly chapters** (`DSA`, `System Design`, `Full
   - Each pattern includes intuition, when-to-use triggers, Big-O comparisons, copyable TypeScript templates, interview pitfalls, and Play/Pause/Step interactive animations.
 - **System Design Hub + Interactive Flow Diagrams**
   - Covers **Core Building Blocks**, **URL Shortener (Case 1)**, **Real-time Chat App (Case 2)**, and **Distributed Rate Limiter & Payment Idempotency (Senior Bonus)** with step-by-step SVG architecture flows, trade-offs, and failure modes.
-- **SQLite Persistence via Drizzle ORM** — All checklist states, personal notes, and view preferences persist locally in `data/roadmap.db` with WAL mode, `busy_timeout`, Zod-validated REST API routes, and transactional reset.
+- **PostgreSQL Persistence via Supabase + Drizzle ORM** — All checklist states, personal notes, and view preferences persist in Supabase PostgreSQL with `postgres.js` (`prepare: false` for Transaction Pooler), Zod-validated REST API routes, and transactional reset.
 
 ## Tech Stack
 
@@ -22,7 +22,7 @@ Designed around **four parallel weekly chapters** (`DSA`, `System Design`, `Full
 | Framework | Next.js 15 (App Router, Turbopack) + React 19 |
 | Language | TypeScript (strict mode) |
 | Styling & UI | Tailwind CSS v4 + shadcn/ui (Radix UI + Lucide Icons + Sonner) |
-| Database & ORM | SQLite (`better-sqlite3`) + Drizzle ORM |
+| Database & ORM | Supabase PostgreSQL (`postgres`) + Drizzle ORM |
 | Validation | Zod |
 
 ## Architecture Overview
@@ -30,7 +30,7 @@ Designed around **four parallel weekly chapters** (`DSA`, `System Design`, `Full
 ```text
 src/
 ├── app/
-│   ├── page.tsx                     # Server Component loading initial state from SQLite
+│   ├── page.tsx                     # Server Component loading initial state from Supabase PostgreSQL
 │   ├── layout.tsx                   # Dark/Gold theme + Thai/Inter/Mono fonts
 │   └── api/
 │       ├── roadmap/route.ts         # GET full roadmap state
@@ -44,7 +44,7 @@ src/
 │   ├── roadmap/                     # Overview matrix, weekly checklist, dialogs
 │   └── ui/                          # shadcn/ui primitives
 ├── data/                            # Strongly-typed roadmap, DSA, and System Design content
-├── db/                              # Drizzle schema + lazy SQLite connection (WAL mode)
+├── db/                              # Drizzle PostgreSQL schema + Supabase connection pool
 └── lib/                             # Progress helpers & server-side roadmap service
 ```
 
@@ -61,10 +61,14 @@ src/
 # 1. Install dependencies
 npm install
 
-# 2. Push SQLite schema (optional — tables are also auto-initialized on first request)
+# 2. Configure Supabase connection string
+cp .env.example .env.local
+# Edit .env.local and set DATABASE_URL to your Supabase Transaction Pooler URL
+
+# 3. Push PostgreSQL schema (optional — tables are also auto-initialized on first request)
 npm run db:push
 
-# 3. Start the development server
+# 4. Start the development server
 npm run dev
 ```
 
@@ -77,5 +81,5 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run dev` | Start Next.js dev server with Turbopack |
 | `npm run build` | Build production bundle |
 | `npm run start` | Run production server |
-| `npm run db:push` | Push Drizzle schema changes to SQLite |
-| `npm run db:studio` | Open Drizzle Studio GUI to inspect `data/roadmap.db` |
+| `npm run db:push` | Push Drizzle schema changes to Supabase PostgreSQL |
+| `npm run db:studio` | Open Drizzle Studio GUI to inspect your Supabase database |

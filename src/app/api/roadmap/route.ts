@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const state = getRoadmapState();
+    const state = await getRoadmapState();
     return NextResponse.json(state);
   } catch (error) {
     console.error("GET /api/roadmap error:", error);
